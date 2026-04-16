@@ -53,7 +53,6 @@ export function Column({ column, tasks, onEditTask, onDeleteTask, searchQuery = 
       style={style}
       className="w-full h-full flex flex-col relative group"
     >
-      {/* Column Header (Pinboard Label) */}
       <div 
         {...attributes}
         {...listeners}
@@ -63,14 +62,11 @@ export function Column({ column, tasks, onEditTask, onDeleteTask, searchQuery = 
           <span className="font-calsans text-2xl text-white tracking-widest uppercase drop-shadow-md">
             {column.title}
           </span>
-          {/* Task count indicator pinned to the top right edge of the title tag */}
           <div className="absolute -top-3 -right-3 font-handwriting text-xl text-slate-800 bg-yellow-100 px-2.5 py-0.5 rounded-sm shadow-md ring-1 ring-yellow-400/50 z-10 text-center flex items-center justify-center min-w-[32px]">
             {tasks.length}
           </div>
         </div>
       </div>
-
-      {/* Column Content / Tasks */}
       <div className="flex flex-col gap-6 p-4 overflow-x-hidden overflow-y-auto flex-grow min-h-[500px]">
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (

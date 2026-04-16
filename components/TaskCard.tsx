@@ -31,7 +31,6 @@ export function TaskCard({ task, onEdit, onDelete, searchQuery = "" }: TaskCardP
     },
   });
 
-  // Create the transform combining drag and the static random rotation
   const staticRotation = task.rotation || 0;
   
   const style: React.CSSProperties = {
@@ -41,8 +40,12 @@ export function TaskCard({ task, onEdit, onDelete, searchQuery = "" }: TaskCardP
       : `${CSS.Transform.toString(transform) || ''} rotate(${staticRotation}deg)`,
   };
 
-  const isHighlighted = searchQuery.trim() !== "" && task.title.toLowerCase().includes(searchQuery.toLowerCase());
-  const isFaded = searchQuery.trim() !== "" && !isHighlighted;
+  const query = searchQuery.trim().toLowerCase();
+  const isHighlighted = query !== "" && (
+    task.title.toLowerCase().includes(query) || 
+    (task.description && task.description.toLowerCase().includes(query))
+  );
+  const isFaded = query !== "" && !isHighlighted;
 
   if (isDragging) {
     return (
@@ -69,7 +72,6 @@ export function TaskCard({ task, onEdit, onDelete, searchQuery = "" }: TaskCardP
             : 'shadow-[2px_4px_10px_rgba(0,0,0,0.15)]'
         }`}
       >
-        {/* Red Thumbtack / Pin */}
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 flex items-center justify-center pointer-events-none drop-shadow-md z-30">
           <div className="w-4 h-4 rounded-full bg-red-500 border border-red-700 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.3)] flex items-center justify-center">
             <div className="w-1 h-1 bg-white/50 rounded-full absolute top-[15%] left-[20%]"></div>
@@ -87,10 +89,9 @@ export function TaskCard({ task, onEdit, onDelete, searchQuery = "" }: TaskCardP
         )}
       </div>
 
-      {/* Action Buttons */}
       <div 
         className={`absolute top-3 right-3 flex flex-col gap-2 transition-opacity duration-200 ${
-          isHovered ? "opacity-100" : "opacity-0"
+          isHovered && !isDragging ? "opacity-100" : "opacity-0"
         }`}
       >
         <button

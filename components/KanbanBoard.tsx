@@ -95,31 +95,27 @@ export function KanbanBoard() {
 
     if (!isActiveTask) return;
 
-    // Scenario 1: Dropping a Task over another Task
     if (isActiveTask && isOverTask) {
       setTasks((tasks) => {
         const activeIndex = tasks.findIndex((t) => t.id === activeId);
         const overIndex = tasks.findIndex((t) => t.id === overId);
 
         if (tasks[activeIndex].columnId !== tasks[overIndex].columnId) {
-          // Moving to a different column
           const newTasks = [...tasks];
           newTasks[activeIndex].columnId = tasks[overIndex].columnId;
           return arrayMove(newTasks, activeIndex, overIndex);
         }
 
-        // Moving within the same column
         return arrayMove(tasks, activeIndex, overIndex);
       });
     }
 
-    // Scenario 2: Dropping a Task into an empty Column
     if (isActiveTask && isOverColumn) {
       setTasks((tasks) => {
         const activeIndex = tasks.findIndex((t) => t.id === activeId);
         const newTasks = [...tasks];
         newTasks[activeIndex].columnId = overId;
-        return arrayMove(newTasks, activeIndex, activeIndex); // Triggers re-render correctly
+        return arrayMove(newTasks, activeIndex, activeIndex);
       });
     }
   };
@@ -127,12 +123,6 @@ export function KanbanBoard() {
   const onDragEnd = (event: DragEndEvent) => {
     setActiveColumn(null);
     setActiveTask(null);
-
-    const { active, over } = event;
-    if (!over) return;
-
-    // Note: Column reordering is theoretically supported by dnd-kit but omitted here
-    // since the requirement explicitly just asks to move tasks across fixed columns.
   };
 
   const handleOpenNewTask = () => {
@@ -153,19 +143,11 @@ export function KanbanBoard() {
     }
   };
 
-  // Ensure hydration match
-  if (!isClient) {
-    return (
-      <div className="flex h-[calc(100vh-100px)] w-full items-center justify-center">
-        <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-      </div>
-    );
-  }
+  if (!isClient) return null;
 
   return (
     <div className="flex flex-col h-full w-full max-w-[1400px] mx-auto py-10 px-6 sm:px-10 z-0 text-white">
       <div className="relative flex flex-col items-center text-center justify-center mb-12 lg:mb-16 animate-fade-in-up">
-        {/* Centered Heading */}
         <h1 className="text-6xl md:text-7xl lg:text-8xl font-honk font-bold tracking-tight flex items-center justify-center gap-3">
           <span className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] filter grayscale brightness-[500%]">
             PROJECT BOARD
@@ -175,7 +157,6 @@ export function KanbanBoard() {
           Organize your workflow seamlessly with interactive sticky notes.
         </p>
 
-        {/* Search & Actions Bar */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-2xl mx-auto">
           <div className="w-full flex-grow relative">
             <input
@@ -229,8 +210,6 @@ export function KanbanBoard() {
           )}
         </DragOverlay>
       </DndContext>
-
-      {/* Delete Confirmation Modal */}
       {taskToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl p-6 animate-scale-in text-slate-800">

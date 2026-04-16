@@ -18,7 +18,7 @@ const STICKY_COLORS = [
 ];
 
 const getRandomColor = () => STICKY_COLORS[Math.floor(Math.random() * STICKY_COLORS.length)];
-const getRandomRotation = () => Math.random() * 6 - 3; // -3 to 3 degrees
+const getRandomRotation = () => Math.random() * 6 - 3;
 
 const defaultTasks: Task[] = [
   {
@@ -56,14 +56,12 @@ export function useKanbanBoard() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isClient, setIsClient] = useState(false);
 
-  // Load from localStorage on mount
   useEffect(() => {
     setIsClient(true);
     const savedTasks = localStorage.getItem("kanban-tasks");
     if (savedTasks) {
       try {
         const parsedTasks = JSON.parse(savedTasks);
-        // Retroactively add properties to older tasks
         const validTasks = parsedTasks.map((t: any) => ({
           ...t,
           color: t.color || getRandomColor(),
@@ -78,7 +76,6 @@ export function useKanbanBoard() {
     }
   }, []);
 
-  // Save to localStorage when tasks change
   useEffect(() => {
     if (isClient) {
       localStorage.setItem("kanban-tasks", JSON.stringify(tasks));
