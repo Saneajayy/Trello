@@ -37,7 +37,7 @@ export function TaskModal({ isOpen, onClose, onSave, initialData }: TaskModalPro
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-300">
       <div 
         className="bg-white/95 backdrop-blur-xl rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-scale-in border border-white/50 text-slate-800"
         onClick={(e) => e.stopPropagation()}

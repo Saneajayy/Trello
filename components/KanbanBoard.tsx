@@ -36,17 +36,34 @@ export function KanbanBoard() {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [taskToDelete, setTaskToDelete] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 3, // 3px of movement required before drag starts
+        distance: 5,
       },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  const confirmDeleteTask = (taskId: string | number) => {
+    setTaskToDelete(String(taskId));
+  };
+
+  const handleConfirmDelete = () => {
+    if (taskToDelete) {
+      setTasks(tasks.filter((t) => t.id !== taskToDelete));
+      setTaskToDelete(null);
+    }
+  };
+
+  const handleCancelDelete = () => {
+    setTaskToDelete(null);
+  };
 
   const onDragStart = (event: DragStartEvent) => {
     const { active } = event;
@@ -149,24 +166,33 @@ export function KanbanBoard() {
     <div className="flex flex-col h-full w-full max-w-[1400px] mx-auto py-10 px-6 sm:px-10 z-0 text-white">
       <div className="relative flex flex-col items-center text-center justify-center mb-12 lg:mb-16 animate-fade-in-up">
         {/* Centered Heading */}
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight flex items-center justify-center gap-3">
-          <span className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_0_4px_10px_rgb(255_255_255_/_10%)]">
-            Project Board
+        <h1 className="text-6xl md:text-7xl lg:text-8xl font-honk font-bold tracking-tight flex items-center justify-center gap-3">
+          <span className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] filter grayscale brightness-[500%]">
+            PROJECT BOARD
           </span>
         </h1>
-        <p className="text-rose-100/80 mt-3 font-medium text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-          Manage your tasks dynamically.
+        <p className="text-white mt-2 font-light text-xl tracking-wide max-w-lg">
+          Organize your workflow seamlessly with interactive sticky notes.
         </p>
-        
-        {/* Corner Add Task Button */}
-        <div className="absolute top-0 right-0 md:top-2 md:right-2">
+
+        {/* Search & Actions Bar */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-2xl mx-auto">
+          <div className="w-full flex-grow relative">
+            <input
+              type="text"
+              placeholder="Search tasks by name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-white/10 backdrop-blur-md border border-white/20 text-white placeholder:text-white/60 px-5 py-3 rounded-full outline-none focus:bg-white/20 focus:ring-2 focus:ring-white/50 transition-all font-medium shadow-sm"
+            />
+          </div>
+          
           <button
             onClick={handleOpenNewTask}
-            className="group relative overflow-hidden flex items-center gap-2 bg-rose-600 border border-rose-400/30 hover:bg-rose-500 text-white px-5 sm:px-6 py-2.5 rounded-full transition-all duration-300 shadow-xl hover:shadow-rose-400/20 hover:-translate-y-0.5 font-medium"
+            className="flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-8 py-3 rounded-full transition-colors shadow-none font-medium whitespace-nowrap w-full sm:w-auto flex-shrink-0"
           >
-            <div className="absolute inset-0 bg-white/10 transition-transform group-hover:translate-x-full -translate-x-full skew-x-12 z-0"></div>
-            <Plus size={18} className="transition-transform group-hover:rotate-90 drop-shadow-md z-10 relative" />
-            <span className="hidden sm:inline relative z-10 drop-shadow-md">Add Task</span>
+            <Plus size={18} />
+            <span>Add Task</span>
           </button>
         </div>
       </div>
@@ -178,18 +204,20 @@ export function KanbanBoard() {
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
       >
-        <div className="flex flex-col md:flex-row gap-6 overflow-x-auto pb-8 items-start md:justify-center flex-grow snap-x snap-mandatory hide-scrollbar w-full">
+        <div className="flex flex-col md:flex-row gap-0 overflow-x-auto pb-8 items-start md:justify-center flex-grow snap-x snap-mandatory hide-scrollbar w-full max-w-5xl mx-auto">
           {columns.map((col, index) => (
-            <div 
-              key={col.id} 
-              className="snap-center h-[calc(100vh-250px)] md:h-auto min-w-[320px] animate-fade-in-up"
+            <div
+              key={col.id}
+              className={`snap-center h-[calc(100vh-250px)] md:h-[600px] w-full md:w-[340px] flex-none animate-fade-in-up px-6 flex flex-col ${index !== columns.length - 1 ? 'md:border-r-2 md:border-dotted md:border-rose-300/30' : ''
+                }`}
               style={{ animationDelay: `${index * 150}ms` }}
             >
               <Column
                 column={col}
                 tasks={tasks.filter((t) => t.columnId === col.id)}
                 onEditTask={handleOpenEditTask}
-                onDeleteTask={deleteTask}
+                onDeleteTask={confirmDeleteTask}
+                searchQuery={searchQuery}
               />
             </div>
           ))}
@@ -197,10 +225,34 @@ export function KanbanBoard() {
 
         <DragOverlay>
           {activeTask && (
-            <TaskCard task={activeTask} onEdit={() => {}} onDelete={() => {}} />
+            <TaskCard task={activeTask} onEdit={() => { }} onDelete={() => { }} />
           )}
         </DragOverlay>
       </DndContext>
+
+      {/* Delete Confirmation Modal */}
+      {taskToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl p-6 animate-scale-in text-slate-800">
+            <h3 className="text-xl font-bold mb-2">Delete Task?</h3>
+            <p className="text-slate-600 mb-6 font-light">Are you sure you want to permanently delete this task? This action cannot be undone.</p>
+            <div className="flex justify-end gap-3">
+              <button 
+                onClick={handleCancelDelete}
+                className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium transition-colors"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 bg-rose-600 text-white hover:bg-rose-700 rounded-lg font-medium transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <TaskModal
         isOpen={isModalOpen}

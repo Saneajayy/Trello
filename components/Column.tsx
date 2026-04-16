@@ -11,9 +11,10 @@ interface ColumnProps {
   tasks: Task[];
   onEditTask: (task: Task) => void;
   onDeleteTask: (id: Id) => void;
+  searchQuery?: string;
 }
 
-export function Column({ column, tasks, onEditTask, onDeleteTask }: ColumnProps) {
+export function Column({ column, tasks, onEditTask, onDeleteTask, searchQuery = "" }: ColumnProps) {
   const taskIds = useMemo(() => tasks.map((t) => t.id), [tasks]);
 
   const {
@@ -41,7 +42,7 @@ export function Column({ column, tasks, onEditTask, onDeleteTask }: ColumnProps)
       <div
         ref={setNodeRef}
         style={style}
-        className="bg-slate-100 opacity-40 border-2 border-indigo-400 border-dashed w-[320px] h-[500px] max-h-full rounded-2xl flex flex-col"
+        className="bg-slate-100 opacity-40 border-2 border-indigo-400 border-dashed w-full h-[500px] max-h-full rounded-2xl flex flex-col"
       ></div>
     );
   }
@@ -50,21 +51,22 @@ export function Column({ column, tasks, onEditTask, onDeleteTask }: ColumnProps)
     <div
       ref={setNodeRef}
       style={style}
-      className="w-[320px] max-h-full flex flex-col relative group"
+      className="w-full h-full flex flex-col relative group"
     >
       {/* Column Header (Pinboard Label) */}
       <div 
         {...attributes}
         {...listeners}
-        className="p-4 flex items-center justify-center cursor-grab active:cursor-grabbing mb-4 relative"
+        className="p-4 flex items-center justify-center cursor-grab active:cursor-grabbing mb-4"
       >
         <div className="relative inline-block px-6 py-2 bg-white/10 backdrop-blur-md rounded-lg shadow-sm border border-white/20">
-          <span className="font-handwriting text-3xl font-bold text-white tracking-wider drop-shadow-md">
+          <span className="font-calsans text-2xl text-white tracking-widest uppercase drop-shadow-md">
             {column.title}
           </span>
-        </div>
-        <div className="absolute top-0 right-4 font-handwriting text-xl text-slate-800 bg-yellow-100 px-3 py-1 rounded-sm shadow-md rotate-[4deg] ring-1 ring-yellow-400/50">
-          {tasks.length}
+          {/* Task count indicator pinned to the top right edge of the title tag */}
+          <div className="absolute -top-3 -right-3 font-handwriting text-xl text-slate-800 bg-yellow-100 px-2.5 py-0.5 rounded-sm shadow-md ring-1 ring-yellow-400/50 z-10 text-center flex items-center justify-center min-w-[32px]">
+            {tasks.length}
+          </div>
         </div>
       </div>
 
@@ -77,6 +79,7 @@ export function Column({ column, tasks, onEditTask, onDeleteTask }: ColumnProps)
               task={task} 
               onEdit={onEditTask} 
               onDelete={onDeleteTask} 
+              searchQuery={searchQuery}
             />
           ))}
         </SortableContext>
