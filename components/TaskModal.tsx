@@ -37,18 +37,18 @@ export function TaskModal({ isOpen, onClose, onSave, initialData }: TaskModalPro
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4 animate-in fade-in duration-300">
       <div 
-        className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-white/95 backdrop-blur-xl rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-scale-in border border-white/50 text-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-between items-center p-5 border-b border-slate-100">
-          <h2 className="text-xl font-semibold text-slate-800">
+        <div className="flex justify-between items-center p-6 border-b border-slate-100/80">
+          <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-800 to-slate-600">
             {initialData ? "Edit Task" : "Create New Task"}
           </h2>
           <button 
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-2 rounded-full transition-colors"
+            className="text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus:ring-2 focus:ring-slate-200 outline-none p-2 rounded-full transition-all duration-200 hover:scale-105"
           >
             <X size={20} />
           </button>
@@ -68,7 +68,7 @@ export function TaskModal({ isOpen, onClose, onSave, initialData }: TaskModalPro
                 if (error) setError("");
               }}
               placeholder="e.g., Update landing page copy"
-              className={`w-full px-4 py-2 border rounded-xl outline-none transition-shadow ${
+              className={`w-full px-4 py-2 border rounded-xl outline-none transition-shadow bg-white text-slate-800 ${
                 error 
                   ? "border-rose-300 focus:ring-4 focus:ring-rose-500/10" 
                   : "border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
@@ -87,7 +87,7 @@ export function TaskModal({ isOpen, onClose, onSave, initialData }: TaskModalPro
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add more details about this task..."
-              className="w-full px-4 py-2 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-shadow min-h-[120px] resize-y"
+              className="w-full px-4 py-2 border border-slate-300 rounded-xl outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-shadow min-h-[120px] resize-y bg-white text-slate-800"
             />
           </div>
 

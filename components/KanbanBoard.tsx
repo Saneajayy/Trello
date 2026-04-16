@@ -146,19 +146,29 @@ export function KanbanBoard() {
   }
 
   return (
-    <div className="flex flex-col h-full w-full max-w-[1400px] mx-auto py-8 px-4 sm:px-6 z-0">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Project Board</h1>
-          <p className="text-slate-500 mt-1">Manage your tasks across different stages.</p>
+    <div className="flex flex-col h-full w-full max-w-[1400px] mx-auto py-10 px-6 sm:px-10 z-0 text-white">
+      <div className="relative flex flex-col items-center text-center justify-center mb-12 lg:mb-16 animate-fade-in-up">
+        {/* Centered Heading */}
+        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight flex items-center justify-center gap-3">
+          <span className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_0_4px_10px_rgb(255_255_255_/_10%)]">
+            Project Board
+          </span>
+        </h1>
+        <p className="text-rose-100/80 mt-3 font-medium text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+          Manage your tasks dynamically.
+        </p>
+        
+        {/* Corner Add Task Button */}
+        <div className="absolute top-0 right-0 md:top-2 md:right-2">
+          <button
+            onClick={handleOpenNewTask}
+            className="group relative overflow-hidden flex items-center gap-2 bg-rose-600 border border-rose-400/30 hover:bg-rose-500 text-white px-5 sm:px-6 py-2.5 rounded-full transition-all duration-300 shadow-xl hover:shadow-rose-400/20 hover:-translate-y-0.5 font-medium"
+          >
+            <div className="absolute inset-0 bg-white/10 transition-transform group-hover:translate-x-full -translate-x-full skew-x-12 z-0"></div>
+            <Plus size={18} className="transition-transform group-hover:rotate-90 drop-shadow-md z-10 relative" />
+            <span className="hidden sm:inline relative z-10 drop-shadow-md">Add Task</span>
+          </button>
         </div>
-        <button
-          onClick={handleOpenNewTask}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl transition-colors shadow-sm font-medium"
-        >
-          <Plus size={18} />
-          <span className="hidden sm:inline">Add Task</span>
-        </button>
       </div>
 
       <DndContext
@@ -168,9 +178,13 @@ export function KanbanBoard() {
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
       >
-        <div className="flex flex-col md:flex-row gap-6 overflow-x-auto pb-4 items-start flex-grow snap-x snap-mandatory">
-          {columns.map((col) => (
-            <div key={col.id} className="snap-center drop-shadow-sm h-[calc(100vh-220px)] md:h-auto min-w-[320px]">
+        <div className="flex flex-col md:flex-row gap-6 overflow-x-auto pb-8 items-start md:justify-center flex-grow snap-x snap-mandatory hide-scrollbar w-full">
+          {columns.map((col, index) => (
+            <div 
+              key={col.id} 
+              className="snap-center h-[calc(100vh-250px)] md:h-auto min-w-[320px] animate-fade-in-up"
+              style={{ animationDelay: `${index * 150}ms` }}
+            >
               <Column
                 column={col}
                 tasks={tasks.filter((t) => t.columnId === col.id)}

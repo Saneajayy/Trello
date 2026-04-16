@@ -30,9 +30,14 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
     },
   });
 
-  const style = {
+  // Create the transform combining drag and the static random rotation
+  const staticRotation = task.rotation || 0;
+  
+  const style: React.CSSProperties = {
     transition,
-    transform: CSS.Transform.toString(transform),
+    transform: isDragging 
+      ? CSS.Transform.toString(transform)
+      : `${CSS.Transform.toString(transform) || ''} rotate(${staticRotation}deg)`,
   };
 
   if (isDragging) {
@@ -40,7 +45,7 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
       <div
         ref={setNodeRef}
         style={style}
-        className="opacity-30 bg-white p-4 rounded-xl border-2 border-dashed border-indigo-500 h-[100px]"
+        className="opacity-50 ring-2 ring-indigo-500 w-full h-[120px] rounded-sm bg-slate-200/50"
       />
     );
   }
@@ -53,12 +58,21 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
       {...listeners}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow relative group"
+      className={`relative p-5 rounded-sm shadow-[2px_4px_10px_rgba(0,0,0,0.15)] cursor-grab active:cursor-grabbing hover:shadow-[5px_10px_15px_rgba(0,0,0,0.2)] hover:scale-[1.05] hover:-translate-y-1 transition-all duration-300 group z-10 hover:z-20 ${task.color || 'bg-yellow-200'}`}
     >
-      <div className="pr-10">
-        <h3 className="font-semibold text-slate-800 text-sm whitespace-pre-wrap">{task.title}</h3>
+      {/* Red Thumbtack / Pin */}
+      <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 flex items-center justify-center pointer-events-none drop-shadow-md z-30">
+        <div className="w-4 h-4 rounded-full bg-red-500 border border-red-700 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.3)] flex items-center justify-center">
+          <div className="w-1 h-1 bg-white/50 rounded-full absolute top-[15%] left-[20%]"></div>
+        </div>
+      </div>
+
+      <div className="pr-2 mt-2">
+        <h3 className="font-handwriting text-xl font-bold text-slate-800 leading-tight whitespace-pre-wrap">
+          {task.title}
+        </h3>
         {task.description && (
-          <p className="text-slate-500 text-xs mt-2 line-clamp-3 whitespace-pre-wrap">
+          <p className="font-handwriting text-lg text-slate-700/80 mt-2 leading-tight whitespace-pre-wrap">
             {task.description}
           </p>
         )}

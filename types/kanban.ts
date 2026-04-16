@@ -10,4 +10,6 @@ export type Task = {
   columnId: Id;
   title: string;
   description?: string;
+  color?: string;
+  rotation?: number;
 };

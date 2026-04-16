@@ -9,24 +9,41 @@ const defaultCols: Column[] = [
   { id: "completed", title: "Completed" },
 ];
 
+const STICKY_COLORS = [
+  "bg-yellow-200",
+  "bg-pink-200", 
+  "bg-blue-200",
+  "bg-emerald-200",
+  "bg-orange-200"
+];
+
+const getRandomColor = () => STICKY_COLORS[Math.floor(Math.random() * STICKY_COLORS.length)];
+const getRandomRotation = () => Math.random() * 6 - 3; // -3 to 3 degrees
+
 const defaultTasks: Task[] = [
   {
     id: "1",
     columnId: "pending",
     title: "Research competitors",
     description: "Look into similar applications and list their features.",
+    color: STICKY_COLORS[0],
+    rotation: -2,
   },
   {
     id: "2",
     columnId: "in-progress",
     title: "Design UI mockups",
     description: "Create Figma designs for the new dashboard.",
+    color: STICKY_COLORS[1],
+    rotation: 1,
   },
   {
     id: "3",
     columnId: "completed",
     title: "Setup project repository",
     description: "Initialize Next.js app with Tailwind CSS.",
+    color: STICKY_COLORS[2],
+    rotation: 2.5,
   },
 ];
 
@@ -45,7 +62,14 @@ export function useKanbanBoard() {
     const savedTasks = localStorage.getItem("kanban-tasks");
     if (savedTasks) {
       try {
-        setTasks(JSON.parse(savedTasks));
+        const parsedTasks = JSON.parse(savedTasks);
+        // Retroactively add properties to older tasks
+        const validTasks = parsedTasks.map((t: any) => ({
+          ...t,
+          color: t.color || getRandomColor(),
+          rotation: t.rotation !== undefined ? t.rotation : getRandomRotation()
+        }));
+        setTasks(validTasks);
       } catch (e) {
         setTasks(defaultTasks);
       }
@@ -68,6 +92,8 @@ export function useKanbanBoard() {
       columnId: "pending",
       title: title.trim(),
       description: description?.trim(),
+      color: getRandomColor(),
+      rotation: getRandomRotation(),
     };
     setTasks((prev) => [...prev, newTask]);
   };

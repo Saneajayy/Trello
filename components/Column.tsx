@@ -50,24 +50,26 @@ export function Column({ column, tasks, onEditTask, onDeleteTask }: ColumnProps)
     <div
       ref={setNodeRef}
       style={style}
-      className="bg-slate-100 w-[320px] max-h-full rounded-2xl flex flex-col shadow-sm border border-slate-200"
+      className="w-[320px] max-h-full flex flex-col relative group"
     >
-      {/* Column Header */}
+      {/* Column Header (Pinboard Label) */}
       <div 
         {...attributes}
         {...listeners}
-        className="p-4 font-semibold text-slate-700 flex items-center justify-between cursor-grab active:cursor-grabbing hover:bg-slate-200/50 rounded-t-2xl transition-colors border-b border-slate-200"
+        className="p-4 flex items-center justify-center cursor-grab active:cursor-grabbing mb-4 relative"
       >
-        <div className="flex items-center gap-2">
-          <span>{column.title}</span>
-          <span className="bg-slate-200 text-slate-600 text-xs px-2 py-0.5 rounded-full">
-            {tasks.length}
+        <div className="relative inline-block px-6 py-2 bg-white/10 backdrop-blur-md rounded-lg shadow-sm border border-white/20">
+          <span className="font-handwriting text-3xl font-bold text-white tracking-wider drop-shadow-md">
+            {column.title}
           </span>
+        </div>
+        <div className="absolute top-0 right-4 font-handwriting text-xl text-slate-800 bg-yellow-100 px-3 py-1 rounded-sm shadow-md rotate-[4deg] ring-1 ring-yellow-400/50">
+          {tasks.length}
         </div>
       </div>
 
       {/* Column Content / Tasks */}
-      <div className="flex flex-col gap-3 p-3 overflow-x-hidden overflow-y-auto flex-grow min-h-[150px]">
+      <div className="flex flex-col gap-6 p-4 overflow-x-hidden overflow-y-auto flex-grow min-h-[500px]">
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
             <TaskCard 
